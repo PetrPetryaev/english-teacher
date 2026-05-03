@@ -127,6 +127,55 @@ body {
 }
 .preset-btn:active { background: var(--blue-light); }
 
+/* ─── Stats block on menu ─── */
+.stats-block {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.stats-card {
+  background: white;
+  padding: 12px 10px;
+  border-radius: 12px;
+  text-align: center;
+  box-shadow: var(--card-shadow);
+}
+.stats-card b {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--blue);
+  display: block;
+  font-variant-numeric: tabular-nums;
+}
+.stats-card span {
+  font-size: 10px;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 500;
+}
+.stats-empty {
+  background: var(--blue-light);
+  padding: 14px 16px;
+  border-radius: 12px;
+  text-align: center;
+  font-size: 13px;
+  color: #0D47A1;
+  line-height: 1.4;
+}
+.stats-reset {
+  display: block;
+  text-align: center;
+  font-size: 11px;
+  color: #aaa;
+  cursor: pointer;
+  margin-top: 8px;
+  padding: 4px;
+  background: none;
+  border: none;
+  text-decoration: underline;
+}
+
 /* ─── Toggle groups ─── */
 .toggle-group {
   display: flex;
@@ -440,32 +489,14 @@ body {
 
 <!-- ─── MENU ─── -->
 <div class="screen active" id="screen-menu">
-  <div class="intro">Выбери, что тренируем, и начинай 💪</div>
+  <div class="intro">Вся таблица 2-9, вперемешку 💪</div>
 
-  <div class="section-title">Какие множители учим?</div>
-  <div class="multipliers" id="multipliers"></div>
-  <div class="preset-btns">
-    <button class="preset-btn" data-preset="all">Все 2–9</button>
-    <button class="preset-btn" data-preset="easy">Простые (2–5)</button>
-    <button class="preset-btn" data-preset="hard">Сложные (6–9)</button>
-  </div>
-
-  <div class="section-title">Порядок примеров</div>
-  <div class="toggle-group" id="modeToggle">
-    <button class="toggle-btn active" data-value="order">По порядку</button>
-    <button class="toggle-btn" data-value="random">Случайно</button>
-  </div>
-
-  <div class="section-title">Порядок множителей</div>
-  <div class="toggle-group" id="flipToggle">
-    <button class="toggle-btn active" data-value="normal">2 × 10</button>
-    <button class="toggle-btn" data-value="flipped">10 × 2</button>
-    <button class="toggle-btn" data-value="mixed">Вперемешку</button>
-  </div>
+  <div class="section-title">Статистика</div>
+  <div id="statsBlock"></div>
+  <button class="stats-reset" id="statsResetBtn" type="button">сбросить статистику</button>
 
   <div class="section-title">Сколько примеров?</div>
   <div class="toggle-group" id="countToggle">
-    <button class="toggle-btn" data-value="10">10</button>
     <button class="toggle-btn active" data-value="20">20</button>
     <button class="toggle-btn" data-value="all">Все</button>
   </div>
@@ -532,9 +563,18 @@ body {
 <script>
 (function(){
   // ─── State ─────────────────────────────
-  const SAVE_KEY = 'mult-trainer-settings-v1';
-  const defaults = { selected: [2, 3], mode: 'order', count: 20, flip: 'normal' };
+  // The trainer always drills the full table 2-9, in random order, with
+  // factor positions flipped randomly. The only user-facing setting is
+  // how many questions per session (20 or all).
+  const SAVE_KEY = 'mult-trainer-settings-v2';
+  const ALL_MULTS = [2, 3, 4, 5, 6, 7, 8, 9];
+  const defaults = { count: 20 };
   const state = Object.assign({}, defaults, loadSettings());
+  if (state.count !== 'all' && state.count !== 20) state.count = 20;
+  // Hardcoded — no longer user-configurable
+  state.selected = ALL_MULTS;
+  state.mode = 'random';
+  state.flip = 'mixed';
 
   const game = {
     questions: [], idx: 0, correct: 0, wrong: 0,
@@ -544,15 +584,33 @@ body {
   function loadSettings() {
     try {
       const s = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}');
-      return (s && Array.isArray(s.selected)) ? s : {};
+      return s || {};
     } catch (e) { return {}; }
   }
   function saveSettings() {
     try {
-      localStorage.setItem(SAVE_KEY, JSON.stringify({
-        selected: state.selected, mode: state.mode, count: state.count, flip: state.flip
-      }));
+      localStorage.setItem(SAVE_KEY, JSON.stringify({ count: state.count }));
     } catch (e) {}
+  }
+
+  // ─── Stats (across all sessions) ──────────
+  const STATS_KEY = 'mult-stats-v1';
+  function loadStats() {
+    try {
+      const s = JSON.parse(localStorage.getItem(STATS_KEY) || '{}');
+      return Object.assign({ totalQ: 0, totalCorrect: 0, sessions: 0, bestStreak: 0 }, s || {});
+    } catch (e) { return { totalQ: 0, totalCorrect: 0, sessions: 0, bestStreak: 0 }; }
+  }
+  function saveStats(s) {
+    try { localStorage.setItem(STATS_KEY, JSON.stringify(s)); } catch (e) {}
+  }
+  function recordSession() {
+    const s = loadStats();
+    s.totalQ += game.correct + game.wrong;
+    s.totalCorrect += game.correct;
+    s.sessions += 1;
+    if (game.maxStreak > s.bestStreak) s.bestStreak = game.maxStreak;
+    saveStats(s);
   }
 
   // ─── Helpers ───────────────────────────
@@ -577,68 +635,54 @@ body {
     return a;
   }
 
-  // ─── Build multiplier grid ─────────────
-  function renderMultipliers() {
-    const c = $('multipliers');
-    c.innerHTML = '';
-    for (let i = 2; i <= 9; i++) {
-      const b = document.createElement('button');
-      b.className = 'mult-btn' + (state.selected.includes(i) ? ' active' : '');
-      b.textContent = i;
-      b.onclick = () => {
-        if (state.selected.includes(i)) {
-          state.selected = state.selected.filter(x => x !== i);
-        } else {
-          state.selected = state.selected.concat(i).sort((a,b) => a-b);
-        }
-        saveSettings();
-        renderMultipliers();
-      };
-      c.appendChild(b);
+  // ─── Render stats block on menu ────────
+  function renderStats() {
+    const block = $('statsBlock');
+    const reset = $('statsResetBtn');
+    const s = loadStats();
+    if (s.totalQ === 0) {
+      block.className = '';
+      block.innerHTML = '<div class="stats-empty">Пока нет данных. Закончи первую тренировку — здесь появится статистика 🚀</div>';
+      reset.style.display = 'none';
+      return;
     }
+    const wrong = s.totalQ - s.totalCorrect;
+    const acc = Math.round(s.totalCorrect / s.totalQ * 100);
+    block.className = 'stats-block';
+    block.innerHTML = `
+      <div class="stats-card"><b>${s.totalQ}</b><span>пройдено</span></div>
+      <div class="stats-card"><b>${wrong}</b><span>ошибок</span></div>
+      <div class="stats-card"><b>${acc}%</b><span>точность</span></div>
+      <div class="stats-card"><b>🔥${s.bestStreak}</b><span>лучшая серия</span></div>
+    `;
+    reset.style.display = 'block';
   }
+  $('statsResetBtn').onclick = () => {
+    if (confirm('Сбросить всю статистику?')) {
+      try { localStorage.removeItem(STATS_KEY); } catch (e) {}
+      renderStats();
+    }
+  };
 
-  // ─── Preset buttons ────────────────────
-  document.querySelectorAll('.preset-btn').forEach(b => {
-    b.onclick = () => {
-      const p = b.dataset.preset;
-      if (p === 'all') state.selected = [2,3,4,5,6,7,8,9];
-      else if (p === 'easy') state.selected = [2,3,4,5];
-      else if (p === 'hard') state.selected = [6,7,8,9];
-      saveSettings();
-      renderMultipliers();
-    };
-  });
-
-  // ─── Toggles ───────────────────────────
-  function setupToggle(groupId, key, parser) {
-    const g = $(groupId);
-    // Set initial active
+  // ─── Toggle for count only ─────────────
+  (function setupCountToggle() {
+    const g = $('countToggle');
+    const parser = v => v === 'all' ? 'all' : parseInt(v);
     g.querySelectorAll('.toggle-btn').forEach(b => {
-      const v = parser ? parser(b.dataset.value) : b.dataset.value;
-      b.classList.toggle('active', v === state[key]);
+      b.classList.toggle('active', parser(b.dataset.value) === state.count);
     });
     g.addEventListener('click', e => {
       const btn = e.target.closest('.toggle-btn');
       if (!btn) return;
       g.querySelectorAll('.toggle-btn').forEach(x => x.classList.remove('active'));
       btn.classList.add('active');
-      state[key] = parser ? parser(btn.dataset.value) : btn.dataset.value;
+      state.count = parser(btn.dataset.value);
       saveSettings();
     });
-  }
-  setupToggle('modeToggle', 'mode');
-  setupToggle('flipToggle', 'flip');
-  setupToggle('countToggle', 'count', v => v === 'all' ? 'all' : parseInt(v));
+  })();
 
   // ─── Start ─────────────────────────────
-  $('startBtn').onclick = () => {
-    if (state.selected.length === 0) {
-      alert('Выбери хотя бы один множитель');
-      return;
-    }
-    startGame();
-  };
+  $('startBtn').onclick = () => startGame();
 
   function generateQuestions() {
     let qs = [];
@@ -751,6 +795,8 @@ body {
 
   // ─── Results ───────────────────────────
   function showResults() {
+    recordSession();
+    renderStats();
     $('resCorrect').textContent = game.correct;
     $('resWrong').textContent = game.wrong;
     const total = game.correct + game.wrong;
@@ -826,7 +872,7 @@ body {
   });
 
   // ─── Init ──────────────────────────────
-  renderMultipliers();
+  renderStats();
 })();
 </script>
 </body>
