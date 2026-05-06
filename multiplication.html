@@ -176,6 +176,204 @@ body {
   text-decoration: underline;
 }
 
+/* ─── Settings cards on menu ─── */
+.settings-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  background: white;
+  border: none;
+  border-radius: 12px;
+  padding: 14px 16px;
+  box-shadow: var(--card-shadow);
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  margin-bottom: 8px;
+  touch-action: manipulation;
+}
+.settings-card:active { transform: scale(0.98); }
+.settings-card .label {
+  font-size: 14px;
+  color: #666;
+  font-weight: 500;
+}
+.settings-card .value {
+  font-size: 15px;
+  color: var(--blue);
+  font-weight: 700;
+  flex: 1;
+  text-align: right;
+}
+.settings-card .arrow {
+  color: #999;
+  font-size: 18px;
+}
+
+/* ─── Multiplier checkbox grid in modal ─── */
+.mult-checks {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.mult-check {
+  background: white;
+  border: 2px solid #e0e0e0;
+  border-radius: 12px;
+  padding: 16px 0;
+  font-size: 22px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+  color: #333;
+  transition: all 0.15s;
+  touch-action: manipulation;
+  font-family: inherit;
+}
+.mult-check.active {
+  background: var(--blue);
+  color: white;
+  border-color: var(--blue);
+}
+.mult-all {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--blue-light);
+  border-radius: 12px;
+  padding: 12px 16px;
+  margin-bottom: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #0D47A1;
+  cursor: pointer;
+  border: 2px solid transparent;
+  touch-action: manipulation;
+}
+.mult-all.active {
+  background: var(--blue);
+  color: white;
+  border-color: var(--blue);
+}
+.mult-all .check-mark {
+  width: 22px; height: 22px;
+  border-radius: 6px;
+  border: 2px solid currentColor;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+}
+.mult-all.active .check-mark { background: white; color: var(--blue); border-color: white; }
+
+/* ─── Timer modal slider ─── */
+.timer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--blue-light);
+  border-radius: 12px;
+  padding: 12px 16px;
+  margin-bottom: 14px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #0D47A1;
+  cursor: pointer;
+  border: 2px solid transparent;
+  touch-action: manipulation;
+}
+.timer-row.active {
+  background: var(--blue);
+  color: white;
+  border-color: var(--blue);
+}
+.timer-row .check-mark {
+  width: 22px; height: 22px;
+  border-radius: 6px;
+  border: 2px solid currentColor;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+}
+.timer-row.active .check-mark { background: white; color: var(--blue); border-color: white; }
+
+.timer-slider-wrap {
+  background: var(--bg);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 14px;
+}
+.timer-slider-wrap.disabled { opacity: 0.4; pointer-events: none; }
+.timer-value-display {
+  text-align: center;
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--blue);
+  font-variant-numeric: tabular-nums;
+}
+.timer-value-display span {
+  font-size: 14px;
+  color: #999;
+  font-weight: 500;
+  margin-left: 4px;
+}
+.timer-slider {
+  width: 100%;
+  margin-top: 10px;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(to right, var(--blue), var(--blue));
+  outline: none;
+}
+.timer-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: var(--blue);
+  cursor: pointer;
+  border: 3px solid white;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+}
+.timer-slider::-moz-range-thumb {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: var(--blue);
+  cursor: pointer;
+  border: 3px solid white;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+}
+.timer-range-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #999;
+  margin-top: 4px;
+}
+
+/* ─── Question timer bar (in training) ─── */
+.question-timer {
+  height: 6px;
+  background: #e5e5e5;
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: 12px;
+  display: none;
+}
+.question-timer.active { display: block; }
+.question-timer-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--green), var(--orange), var(--red));
+  width: 100%;
+  transition: width 0.1s linear;
+}
+
 /* ─── Toggle groups ─── */
 .toggle-group {
   display: flex;
@@ -495,6 +693,18 @@ body {
   <div id="statsBlock"></div>
   <button class="stats-reset" id="statsResetBtn" type="button">сбросить статистику</button>
 
+  <div class="section-title">Настройки</div>
+  <button class="settings-card" id="multsBtn" type="button">
+    <span class="label">Множители</span>
+    <span class="value" id="multsSummary">Все 2-9</span>
+    <span class="arrow">›</span>
+  </button>
+  <button class="settings-card" id="timerBtn" type="button">
+    <span class="label">Таймер</span>
+    <span class="value" id="timerSummary">Выкл</span>
+    <span class="arrow">›</span>
+  </button>
+
   <div class="section-title">Сколько примеров?</div>
   <div class="toggle-group" id="countToggle">
     <button class="toggle-btn active" data-value="20">20</button>
@@ -508,6 +718,7 @@ body {
 <!-- ─── TRAINING ─── -->
 <div class="screen" id="screen-training">
   <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  <div class="question-timer" id="questionTimer"><div class="question-timer-fill" id="questionTimerFill"></div></div>
   <div class="stats-row">
     <div class="stat">
       <div class="stat-value" style="color:var(--green)" id="statCorrect">0</div>
@@ -560,25 +771,60 @@ body {
   <button class="big-btn pink" id="menuBtn">🏠 В меню</button>
 </div>
 
+<!-- ─── MULTIPLIERS MODAL ─── -->
+<div class="modal" id="multsModal">
+  <div class="modal-content">
+    <div class="modal-title">Какие множители учим?</div>
+    <button class="mult-all" id="multAll" type="button">
+      <span>Все 2-9</span>
+      <span class="check-mark" id="multAllMark"></span>
+    </button>
+    <div class="mult-checks" id="multChecks"></div>
+    <button class="big-btn" id="multsApply">Применить</button>
+  </div>
+</div>
+
+<!-- ─── TIMER MODAL ─── -->
+<div class="modal" id="timerModal">
+  <div class="modal-content">
+    <div class="modal-title">Таймер на ответ</div>
+    <button class="timer-row" id="timerEnable" type="button">
+      <span>Включить таймер</span>
+      <span class="check-mark" id="timerEnableMark"></span>
+    </button>
+    <div class="timer-slider-wrap" id="timerSliderWrap">
+      <div class="timer-value-display"><b id="timerValueDisplay">10</b><span>сек</span></div>
+      <input class="timer-slider" type="range" id="timerSlider" min="5" max="30" step="1" value="10">
+      <div class="timer-range-labels"><span>5 сек</span><span>30 сек</span></div>
+    </div>
+    <button class="big-btn" id="timerApply">Применить</button>
+  </div>
+</div>
+
 <script>
 (function(){
   // ─── State ─────────────────────────────
-  // The trainer always drills the full table 2-9, in random order, with
-  // factor positions flipped randomly. The only user-facing setting is
-  // how many questions per session (20 or all).
-  const SAVE_KEY = 'mult-trainer-settings-v2';
+  // Order is always random, factor positions are flipped randomly.
+  // User can configure: which multipliers to drill, count per session,
+  // and whether a per-question timer is on (5..30 seconds).
+  const SAVE_KEY = 'mult-trainer-settings-v3';
   const ALL_MULTS = [2, 3, 4, 5, 6, 7, 8, 9];
-  const defaults = { count: 20 };
+  const defaults = { count: 20, selected: ALL_MULTS.slice(), timer: 0 };
   const state = Object.assign({}, defaults, loadSettings());
   if (state.count !== 'all' && state.count !== 20) state.count = 20;
+  if (!Array.isArray(state.selected)) state.selected = ALL_MULTS.slice();
+  state.selected = state.selected.filter(n => ALL_MULTS.includes(n));
+  if (state.selected.length === 0) state.selected = ALL_MULTS.slice();
+  if (typeof state.timer !== 'number' || state.timer < 0) state.timer = 0;
+  if (state.timer !== 0 && (state.timer < 5 || state.timer > 30)) state.timer = 10;
   // Hardcoded — no longer user-configurable
-  state.selected = ALL_MULTS;
   state.mode = 'random';
   state.flip = 'mixed';
 
   const game = {
     questions: [], idx: 0, correct: 0, wrong: 0,
-    streak: 0, maxStreak: 0, mistakes: [], currentQ: null, locked: false
+    streak: 0, maxStreak: 0, mistakes: [], currentQ: null, locked: false,
+    timerRaf: null, timerDeadline: 0
   };
 
   function loadSettings() {
@@ -589,7 +835,9 @@ body {
   }
   function saveSettings() {
     try {
-      localStorage.setItem(SAVE_KEY, JSON.stringify({ count: state.count }));
+      localStorage.setItem(SAVE_KEY, JSON.stringify({
+        count: state.count, selected: state.selected, timer: state.timer
+      }));
     } catch (e) {}
   }
 
@@ -664,6 +912,100 @@ body {
     }
   };
 
+  // ─── Settings summaries on menu ──────────
+  function renderMultsSummary() {
+    if (state.selected.length === ALL_MULTS.length) {
+      $('multsSummary').textContent = 'Все 2-9';
+    } else if (state.selected.length === 0) {
+      $('multsSummary').textContent = '—';
+    } else {
+      $('multsSummary').textContent = state.selected.join(', ');
+    }
+  }
+  function renderTimerSummary() {
+    $('timerSummary').textContent = state.timer === 0 ? 'Выкл' : (state.timer + ' сек');
+  }
+
+  // ─── Multipliers modal ──────────────────
+  let modalSelected = state.selected.slice();
+  function renderMultModal() {
+    const allOn = ALL_MULTS.every(n => modalSelected.includes(n));
+    const allBtn = $('multAll');
+    allBtn.classList.toggle('active', allOn);
+    $('multAllMark').textContent = allOn ? '✓' : '';
+    const c = $('multChecks');
+    c.innerHTML = '';
+    ALL_MULTS.forEach(n => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'mult-check' + (modalSelected.includes(n) ? ' active' : '');
+      b.textContent = n;
+      b.onclick = () => {
+        if (modalSelected.includes(n)) modalSelected = modalSelected.filter(x => x !== n);
+        else modalSelected = modalSelected.concat(n).sort((a,b) => a - b);
+        renderMultModal();
+      };
+      c.appendChild(b);
+    });
+  }
+  $('multAll').onclick = () => {
+    const allOn = ALL_MULTS.every(n => modalSelected.includes(n));
+    modalSelected = allOn ? [] : ALL_MULTS.slice();
+    renderMultModal();
+  };
+  $('multsBtn').onclick = () => {
+    modalSelected = state.selected.slice();
+    renderMultModal();
+    $('multsModal').classList.add('active');
+  };
+  $('multsApply').onclick = () => {
+    if (modalSelected.length === 0) {
+      alert('Выбери хотя бы один множитель');
+      return;
+    }
+    state.selected = modalSelected.slice();
+    saveSettings();
+    renderMultsSummary();
+    $('multsModal').classList.remove('active');
+  };
+  $('multsModal').onclick = e => {
+    if (e.target === $('multsModal')) $('multsModal').classList.remove('active');
+  };
+
+  // ─── Timer modal ────────────────────────
+  let modalTimerOn = state.timer > 0;
+  let modalTimerSecs = state.timer > 0 ? state.timer : 10;
+  function renderTimerModal() {
+    $('timerEnable').classList.toggle('active', modalTimerOn);
+    $('timerEnableMark').textContent = modalTimerOn ? '✓' : '';
+    $('timerSliderWrap').classList.toggle('disabled', !modalTimerOn);
+    $('timerSlider').value = String(modalTimerSecs);
+    $('timerValueDisplay').textContent = String(modalTimerSecs);
+  }
+  $('timerEnable').onclick = () => {
+    modalTimerOn = !modalTimerOn;
+    renderTimerModal();
+  };
+  $('timerSlider').oninput = e => {
+    modalTimerSecs = parseInt(e.target.value, 10);
+    $('timerValueDisplay').textContent = String(modalTimerSecs);
+  };
+  $('timerBtn').onclick = () => {
+    modalTimerOn = state.timer > 0;
+    modalTimerSecs = state.timer > 0 ? state.timer : 10;
+    renderTimerModal();
+    $('timerModal').classList.add('active');
+  };
+  $('timerApply').onclick = () => {
+    state.timer = modalTimerOn ? modalTimerSecs : 0;
+    saveSettings();
+    renderTimerSummary();
+    $('timerModal').classList.remove('active');
+  };
+  $('timerModal').onclick = e => {
+    if (e.target === $('timerModal')) $('timerModal').classList.remove('active');
+  };
+
   // ─── Toggle for count only ─────────────
   (function setupCountToggle() {
     const g = $('countToggle');
@@ -701,6 +1043,7 @@ body {
   }
 
   function startGame() {
+    clearQuestionTimer();
     game.questions = generateQuestions();
     game.idx = 0; game.correct = 0; game.wrong = 0;
     game.streak = 0; game.maxStreak = 0;
@@ -750,6 +1093,55 @@ body {
       cont.appendChild(btn);
     });
     updateStats();
+    startQuestionTimer();
+  }
+
+  // ─── Per-question timer ────────────────
+  function clearQuestionTimer() {
+    if (game.timerRaf) cancelAnimationFrame(game.timerRaf);
+    game.timerRaf = null;
+    game.timerDeadline = 0;
+  }
+  function startQuestionTimer() {
+    clearQuestionTimer();
+    const bar = $('questionTimer');
+    const fill = $('questionTimerFill');
+    if (state.timer === 0) {
+      bar.classList.remove('active');
+      return;
+    }
+    bar.classList.add('active');
+    fill.style.width = '100%';
+    const totalMs = state.timer * 1000;
+    game.timerDeadline = Date.now() + totalMs;
+    const tick = () => {
+      const remaining = game.timerDeadline - Date.now();
+      const pct = Math.max(0, remaining / totalMs * 100);
+      fill.style.width = pct + '%';
+      if (remaining <= 0) {
+        game.timerRaf = null;
+        timeoutAnswer();
+        return;
+      }
+      game.timerRaf = requestAnimationFrame(tick);
+    };
+    game.timerRaf = requestAnimationFrame(tick);
+  }
+  function timeoutAnswer() {
+    if (game.locked) return;
+    game.locked = true;
+    const q = game.currentQ;
+    const correct = q.a * q.b;
+    const buttons = document.querySelectorAll('#answers .answer-btn');
+    buttons.forEach(b => {
+      if (parseInt(b.textContent, 10) === correct) b.classList.add('correct');
+      else b.classList.add('fade');
+    });
+    game.wrong++;
+    game.streak = 0;
+    game.mistakes.push({ a: q.a, b: q.b, flip: q.flip, correct: correct, user: '⏱' });
+    updateStats();
+    setTimeout(next, 1500);
   }
 
   function updateStats() {
@@ -763,6 +1155,7 @@ body {
   function submitAnswer(val, btn) {
     if (game.locked) return;
     game.locked = true;
+    clearQuestionTimer();
     const q = game.currentQ;
     const correct = q.a * q.b;
     const buttons = document.querySelectorAll('#answers .answer-btn');
@@ -795,6 +1188,7 @@ body {
 
   // ─── Results ───────────────────────────
   function showResults() {
+    clearQuestionTimer();
     recordSession();
     renderStats();
     $('resCorrect').textContent = game.correct;
@@ -853,11 +1247,14 @@ body {
 
   // ─── Back button ───────────────────────
   $('backBtn').onclick = () => {
+    if ($('multsModal').classList.contains('active')) { $('multsModal').classList.remove('active'); return; }
+    if ($('timerModal').classList.contains('active')) { $('timerModal').classList.remove('active'); return; }
     const active = document.querySelector('.screen.active').id;
     if (active === 'screen-menu') return;
     if (active === 'screen-training') {
       if (game.idx > 0 && !confirm('Выйти из тренировки? Прогресс не сохранится.')) return;
     }
+    clearQuestionTimer();
     show('screen-menu');
   };
 
@@ -873,6 +1270,8 @@ body {
 
   // ─── Init ──────────────────────────────
   renderStats();
+  renderMultsSummary();
+  renderTimerSummary();
 })();
 </script>
 </body>
