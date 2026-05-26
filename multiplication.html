@@ -705,6 +705,13 @@ body {
     <span class="arrow">›</span>
   </button>
 
+  <div class="section-title">Операция</div>
+  <div class="toggle-group" id="opToggle">
+    <button class="toggle-btn active" data-value="mult">×</button>
+    <button class="toggle-btn" data-value="div">÷</button>
+    <button class="toggle-btn" data-value="both">× и ÷</button>
+  </div>
+
   <div class="section-title">Сколько примеров?</div>
   <div class="toggle-group" id="countToggle">
     <button class="toggle-btn active" data-value="20">20</button>
@@ -809,7 +816,7 @@ body {
   // and whether a per-question timer is on (5..30 seconds).
   const SAVE_KEY = 'mult-trainer-settings-v3';
   const ALL_MULTS = [2, 3, 4, 5, 6, 7, 8, 9];
-  const defaults = { count: 20, selected: ALL_MULTS.slice(), timer: 0 };
+  const defaults = { count: 20, selected: ALL_MULTS.slice(), timer: 0, operation: 'mult' };
   const state = Object.assign({}, defaults, loadSettings());
   if (state.count !== 'all' && state.count !== 20) state.count = 20;
   if (!Array.isArray(state.selected)) state.selected = ALL_MULTS.slice();
@@ -817,6 +824,7 @@ body {
   if (state.selected.length === 0) state.selected = ALL_MULTS.slice();
   if (typeof state.timer !== 'number' || state.timer < 0) state.timer = 0;
   if (state.timer !== 0 && (state.timer < 5 || state.timer > 30)) state.timer = 10;
+  if (!['mult','div','both'].includes(state.operation)) state.operation = 'mult';
   // Hardcoded — no longer user-configurable
   state.mode = 'random';
   state.flip = 'mixed';
@@ -836,7 +844,7 @@ body {
   function saveSettings() {
     try {
       localStorage.setItem(SAVE_KEY, JSON.stringify({
-        count: state.count, selected: state.selected, timer: state.timer
+        count: state.count, selected: state.selected, timer: state.timer, operation: state.operation
       }));
     } catch (e) {}
   }
@@ -1006,22 +1014,24 @@ body {
     if (e.target === $('timerModal')) $('timerModal').classList.remove('active');
   };
 
-  // ─── Toggle for count only ─────────────
-  (function setupCountToggle() {
-    const g = $('countToggle');
-    const parser = v => v === 'all' ? 'all' : parseInt(v);
+  // ─── Toggles ──────────────────────────
+  function setupToggle(id, key, parser) {
+    const g = $(id);
+    const parse = parser || (v => v);
     g.querySelectorAll('.toggle-btn').forEach(b => {
-      b.classList.toggle('active', parser(b.dataset.value) === state.count);
+      b.classList.toggle('active', parse(b.dataset.value) === state[key]);
     });
     g.addEventListener('click', e => {
       const btn = e.target.closest('.toggle-btn');
       if (!btn) return;
       g.querySelectorAll('.toggle-btn').forEach(x => x.classList.remove('active'));
       btn.classList.add('active');
-      state.count = parser(btn.dataset.value);
+      state[key] = parse(btn.dataset.value);
       saveSettings();
     });
-  })();
+  }
+  setupToggle('countToggle', 'count', v => v === 'all' ? 'all' : parseInt(v));
+  setupToggle('opToggle', 'operation');
 
   // ─── Start ─────────────────────────────
   $('startBtn').onclick = () => startGame();
@@ -1033,13 +1043,48 @@ body {
     }
     if (state.mode === 'random') qs = shuffle(qs);
     if (state.count !== 'all') qs = qs.slice(0, state.count);
-    // Apply flip setting (a — originally selected multiplier, b — other factor)
+    // Apply flip (random factor order in display)
     if (state.flip === 'flipped') {
       qs.forEach(q => q.flip = true);
     } else if (state.flip === 'mixed') {
       qs.forEach(q => q.flip = Math.random() > 0.5);
     }
+    // Apply operation: pure mult, pure div, or random mix
+    qs.forEach(q => {
+      if (state.operation === 'mult') q.op = 'mult';
+      else if (state.operation === 'div') q.op = 'div';
+      else q.op = Math.random() > 0.5 ? 'div' : 'mult';
+    });
     return qs;
+  }
+
+  // Correct answer depends on operation + flip:
+  //  • mult:        a × b           → answer a*b
+  //  • div, !flip:  (a*b) ÷ a       → answer b
+  //  • div,  flip:  (a*b) ÷ b       → answer a
+  function correctAnswerFor(q) {
+    if (q.op === 'mult') return q.a * q.b;
+    return q.flip ? q.a : q.b;
+  }
+  function formatQuestionHTML(q) {
+    if (q.op === 'mult') {
+      const d1 = q.flip ? q.b : q.a;
+      const d2 = q.flip ? q.a : q.b;
+      return `${d1} <span class="op">×</span> ${d2} <span class="op">=</span> <span class="q">?</span>`;
+    }
+    const prod = q.a * q.b;
+    const divisor = q.flip ? q.b : q.a;
+    return `${prod} <span class="op">÷</span> ${divisor} <span class="op">=</span> <span class="q">?</span>`;
+  }
+  function formatMistakeHTML(m) {
+    if (m.op === 'div') {
+      const prod = m.a * m.b;
+      const divisor = m.flip ? m.b : m.a;
+      return `${prod} ÷ ${divisor} = <b>${m.correct}</b> <span class="user-ans">(ты ответил ${m.user})</span>`;
+    }
+    const x1 = m.flip ? m.b : m.a;
+    const x2 = m.flip ? m.a : m.b;
+    return `${x1} × ${x2} = <b>${m.correct}</b> <span class="user-ans">(ты ответил ${m.user})</span>`;
   }
 
   function startGame() {
@@ -1053,21 +1098,33 @@ body {
   }
 
   // ─── Generate answer options (plausible distractors) ──
-  function genOptions(a, b) {
-    const correct = a * b;
+  function genOptions(q) {
+    const correct = correctAnswerFor(q);
     const pool = new Set([correct]);
-    // Same-multiplier neighbors (makes kids actually think, not guess)
-    [-3, -2, -1, 1, 2, 3].forEach(d => {
-      const nb = b + d;
-      if (nb >= 1 && nb <= 12 && nb !== b) pool.add(a * nb);
-    });
-    // Fill up to 4 if needed
-    let safety = 0;
-    while (pool.size < 4 && safety++ < 50) {
-      const delta = Math.floor(Math.random() * 8) + 1;
-      const sign = Math.random() > 0.5 ? 1 : -1;
-      const v = correct + sign * delta;
-      if (v > 0 && v !== correct) pool.add(v);
+    if (q.op === 'mult') {
+      // Same-multiplier neighbors (products of nearby factors)
+      [-3, -2, -1, 1, 2, 3].forEach(d => {
+        const nb = q.b + d;
+        if (nb >= 1 && nb <= 12 && nb !== q.b) pool.add(q.a * nb);
+      });
+      let safety = 0;
+      while (pool.size < 4 && safety++ < 50) {
+        const delta = Math.floor(Math.random() * 8) + 1;
+        const sign = Math.random() > 0.5 ? 1 : -1;
+        const v = correct + sign * delta;
+        if (v > 0 && v !== correct) pool.add(v);
+      }
+    } else {
+      // div: answer is a small factor (2..10). Distractors are nearby factors.
+      [-3, -2, -1, 1, 2, 3].forEach(d => {
+        const v = correct + d;
+        if (v >= 2 && v <= 10 && v !== correct) pool.add(v);
+      });
+      let safety = 0;
+      while (pool.size < 4 && safety++ < 30) {
+        const v = Math.floor(Math.random() * 9) + 2; // 2..10
+        if (v !== correct) pool.add(v);
+      }
     }
     let arr = shuffle([...pool]).slice(0, 4);
     if (!arr.includes(correct)) arr[0] = correct;
@@ -1079,13 +1136,10 @@ body {
     const q = game.questions[game.idx];
     game.currentQ = q;
     game.locked = false;
-    const d1 = q.flip ? q.b : q.a;
-    const d2 = q.flip ? q.a : q.b;
-    $('questionText').innerHTML =
-      `${d1} <span class="op">×</span> ${d2} <span class="op">=</span> <span class="q">?</span>`;
+    $('questionText').innerHTML = formatQuestionHTML(q);
     const cont = $('answers');
     cont.innerHTML = '';
-    genOptions(q.a, q.b).forEach(o => {
+    genOptions(q).forEach(o => {
       const btn = document.createElement('button');
       btn.className = 'answer-btn';
       btn.textContent = o;
@@ -1131,7 +1185,7 @@ body {
     if (game.locked) return;
     game.locked = true;
     const q = game.currentQ;
-    const correct = q.a * q.b;
+    const correct = correctAnswerFor(q);
     const buttons = document.querySelectorAll('#answers .answer-btn');
     buttons.forEach(b => {
       if (parseInt(b.textContent, 10) === correct) b.classList.add('correct');
@@ -1139,7 +1193,7 @@ body {
     });
     game.wrong++;
     game.streak = 0;
-    game.mistakes.push({ a: q.a, b: q.b, flip: q.flip, correct: correct, user: '⏱' });
+    game.mistakes.push({ a: q.a, b: q.b, flip: q.flip, op: q.op, correct: correct, user: '⏱' });
     updateStats();
     setTimeout(next, 1500);
   }
@@ -1157,7 +1211,7 @@ body {
     game.locked = true;
     clearQuestionTimer();
     const q = game.currentQ;
-    const correct = q.a * q.b;
+    const correct = correctAnswerFor(q);
     const buttons = document.querySelectorAll('#answers .answer-btn');
     if (val === correct) {
       btn.classList.add('correct');
@@ -1174,7 +1228,7 @@ body {
       });
       game.wrong++;
       game.streak = 0;
-      game.mistakes.push({ a: q.a, b: q.b, flip: q.flip, correct: correct, user: val });
+      game.mistakes.push({ a: q.a, b: q.b, flip: q.flip, op: q.op, correct: correct, user: val });
       setTimeout(next, 1700);
     }
     updateStats();
@@ -1211,9 +1265,7 @@ body {
       game.mistakes.forEach(m => {
         const el = document.createElement('div');
         el.className = 'mistake-item';
-        const x1 = m.flip ? m.b : m.a;
-        const x2 = m.flip ? m.a : m.b;
-        el.innerHTML = `${x1} × ${x2} = <b>${m.correct}</b> <span class="user-ans">(ты ответил ${m.user})</span>`;
+        el.innerHTML = formatMistakeHTML(m);
         list.appendChild(el);
       });
     } else {
