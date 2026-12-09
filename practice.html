@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ad1457">
+<title>Учимся читать · Spotlight 2</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #fff7fb;
+  --surface: #fff;
+  --text: #2c2430;
+  --muted: #675d6c;
+  --accent: #ad1457;
+  --accent-dark: #870c46;
+  --accent-tint: #fbe5f1;
+  --line: #e7dce4;
+  --good: #146039;
+  --good-bg: #e9f8ee;
+  --help: #774719;
+  --help-bg: #fff2dd;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 1rem/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+header { background: var(--accent); color: white; }
+header a {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  max-width: 44rem;
+  min-height: 3.5rem;
+  padding: .5rem 1rem;
+  margin: auto;
+  font-weight: 650;
+  color: white;
+  width: fit-content;
+  text-decoration: none;
+}
+header a:hover { text-decoration: underline; }
+main { max-width: 44rem; margin: auto; padding: 1.25rem 1rem 3rem; }
+h1, h2, p { margin: 0; }
+h1 { font-size: clamp(1.7rem, 5vw, 2.35rem); line-height: 1.15; }
+h2 { font-size: 1.28rem; line-height: 1.2; }
+p + p { margin-top: .6rem; }
+button, select { font: inherit; }
+button { cursor: pointer; }
+button, select, summary {
+  min-height: 2.9rem;
+  border: 1px solid var(--line);
+  border-radius: .8rem;
+  color: var(--text);
+  background: var(--surface);
+}
+button { padding: .6rem 1rem; font-weight: 650; }
+button:hover { border-color: var(--accent); background: var(--accent-tint); }
+button:disabled { opacity: .6; cursor: default; }
+button.primary { background: var(--accent); border-color: var(--accent); color: white; }
+button.primary:hover:not(:disabled) { background: var(--accent-dark); }
+:focus-visible { outline: 3px solid #4e41a8; outline-offset: 3px; }
+header a:focus-visible { outline-color: white; }
+h1:focus { outline: none; }
+.status { color: var(--muted); font-size: .95rem; }
+.progress { margin-bottom: .85rem; }
+progress {
+  display: block;
+  margin-top: .35rem;
+  width: 100%;
+  height: .55rem;
+  appearance: none;
+  border: none;
+  border-radius: 1rem;
+  overflow: hidden;
+  background: var(--accent-tint);
+  color: var(--accent);
+}
+progress::-webkit-progress-bar { background: var(--accent-tint); }
+progress::-webkit-progress-value { background: var(--accent); }
+progress::-moz-progress-bar { background: var(--accent); }
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  padding: clamp(1rem, 4vw, 2rem);
+  box-shadow: 0 8px 24px #4814350d;
+}
+.panel + .panel { margin-top: .9rem; }
+.stage { text-align: center; }
+.stage h1 + p, .setup h1 + p, .setup h2 + p { margin-top: .65rem; }
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; margin-top: 1.25rem; }
+.setup .actions { justify-content: flex-start; }
+.glyph {
+  margin: 1rem auto;
+  padding: .35rem .9rem .55rem;
+  width: fit-content;
+  border-radius: 1rem;
+  background: var(--accent-tint);
+  color: var(--accent-dark);
+  font-size: clamp(3.4rem, 15vw, 5.8rem);
+  font-weight: 750;
+  line-height: 1.2;
+}
+.choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .65rem;
+  max-width: 27rem;
+  margin: 1rem auto 0;
+}
+.choices button { font-size: 2rem; min-height: 4rem; padding-inline: .3rem; }
+.choices button:disabled { opacity: 1; }
+.choices .match, .notice.good { background: var(--good-bg); color: var(--good); border-color: var(--good); }
+.choices .miss, .notice.help { background: var(--help-bg); color: var(--help); border-color: var(--help); }
+.notice { margin: 1rem 0 0; padding: .75rem; border-radius: .8rem; background: var(--accent-tint); }
+.blend { display: flex; justify-content: center; gap: .45rem; margin: .8rem 0; align-items: center; }
+.blend span, .blend button {
+  display: grid;
+  place-items: center;
+  min-width: 2.9rem;
+  min-height: 2.9rem;
+  padding: .25rem .6rem;
+  font-size: 1.45rem;
+  font-weight: 700;
+  border-radius: .6rem;
+  background: var(--accent-tint);
+  color: var(--accent-dark);
+}
+.meaning { font-size: 1.35rem; font-weight: 680; }
+.audio-status:empty { display: none; }
+.audio-status { margin-top: .65rem; color: var(--help); }
+.setting { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-top: 1.15rem; }
+.setting label { font-weight: 650; }
+select { padding: .4rem .7rem; }
+details { margin-top: .85rem; }
+summary { padding: .65rem .75rem; cursor: pointer; font-weight: 650; }
+fieldset { padding: 0; border: 0; margin: 1rem 0 0; }
+legend { margin-bottom: .6rem; }
+.letters { display: grid; grid-template-columns: repeat(auto-fit, minmax(3.7rem, 1fr)); gap: .4rem; }
+.letters label { position: relative; display: grid; cursor: pointer; }
+.letters input { position: absolute; inset-inline-start: .35rem; inset-block-start: .35rem; opacity: 0; }
+.letters span {
+  display: grid;
+  place-items: center;
+  min-height: 2.9rem;
+  padding: .25rem;
+  border: 1px solid var(--line);
+  border-radius: .6rem;
+  font-weight: 650;
+}
+.letters input:checked + span { border-color: var(--accent); background: var(--accent); color: white; }
+.letters input:focus-visible + span { outline: 3px solid #4e41a8; outline-offset: 2px; }
+@media (max-width: 370px) { .actions button { width: 100%; } }
+</style>
+</head>
+<body>
+<header><a href="english.html"><span aria-hidden="true">←</span> Spotlight 2</a></header>
+<main id="app"></main>
+<noscript><p class="panel">Чтобы открыть тренажёр, включи JavaScript в браузере.</p></noscript>
+
+<script>
+const alphabet = 'abcdefghijklmnopqrstuvwxyz';
+const soundLetters = 'hatfc';
+const letterOrder = 'bpnsidmogehlurkwjvxyzqatfc';
+const starterWords = ['hat', 'fat', 'cat'];
+const letterSounds = [
+  ['æ', 'ant'], ['b', 'bed'], ['k', 'cat'], ['d', 'dog'], ['e', 'egg'],
+  ['f', 'fat'], ['g', 'got'], ['h', 'hat'], ['ɪ', 'ink'], ['dʒ', 'jam'],
+  ['k', 'kit'], ['l', 'leg'], ['m', 'man'], ['n', 'nut'], ['ɒ', 'hot'],
+  ['p', 'pen'], ['kw', 'queen', 'В слове queen буквы qu вместе дают /kw/.'],
+  ['r', 'red'], ['s', 'sit'], ['t', 'ten'], ['ʌ', 'sun'], ['v', 'van'],
+  ['w', 'wet'], ['ks', 'box'], ['j', 'yes'], ['z', 'zip']
+];
+const hints = {
+  t: 'Кончиком языка коснись бугорков за верхними зубами. Сделай короткий звук /t/ без гласной.',
+  f: 'Слегка коснись верхними зубами нижней губы и выдохни /f/.',
+  h: 'Мягко выдохни через открытый рот, как будто согреваешь ладони.',
+  a: 'Открой рот чуть шире, чем для русского «э». Послушай короткий звук в начале слова ant.',
+  c: 'Перед a в слове cat буква c даёт короткий звук /k/. Произнеси его без гласной.'
+};
+
+// Regular one-letter spellings from READING_EXERCISES in english.html.
+const words = {
+  hat: ['шляпа', '👒'], fat: ['толстый'], cat: ['кот', '🐈'],
+  bat: ['летучая мышь', '🦇'], cap: ['кепка', '🧢'], can: ['мочь'],
+  hand: ['рука', '✋'], man: ['мужчина'], milk: ['молоко', '🥛'],
+  sit: ['сидеть'], big: ['большой'], swim: ['плавать'],
+  desk: ['парта'], men: ['мужчины'], ten: ['десять'], pen: ['ручка', '🖊️'],
+  hen: ['курица', '🐔'], red: ['красный'], bed: ['кровать', '🛏️'],
+  wet: ['мокрый', '💧'], leg: ['нога', '🦵'], elf: ['эльф'],
+  frog: ['лягушка', '🐸'], dog: ['собака', '🐕'], stop: ['остановиться'],
+  hot: ['горячий'], got: ['получил'], on: ['на'], nut: ['орех', '🌰'],
+  but: ['но'], drum: ['барабан', '🥁'], sun: ['солнце', '☀️'], fun: ['веселье'],
+  run: ['бежать'], bus: ['автобус', '🚌'], cup: ['чашка', '☕'], jump: ['прыгать']
+};
+const storageKey = 'spotlight-reading-practice-v1';
+const initialState = () => ({
+  guided: false, known: [], practiced: [], session: null, count: 3, picked: []
+});
+
+let state = initialState();
+try {
+  const saved = JSON.parse(localStorage.getItem(storageKey));
+  if (saved) state = { ...state, ...saved };
+} catch {}
+let storageAvailable = true;
+let audio;
+let audioRequest = 0;
+let finished = null;
+const app = document.getElementById('app');
+
+function save() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(state));
+  } catch {
+    storageAvailable = false;
+  }
+}
+
+function lettersFor(letter) {
+  return ['teach', 'lower', 'upper'].map(type => ({ type, value: letter }));
+}
+
+function start(mode, items) {
+  state.session = { mode, items, total: items.length, done: 0, mistakes: [], attempts: [], feedback: null, wordStage: 'try', skippedListening: 0 };
+  save();
+  render();
+}
+
+function startGuide() {
+  start('guide', [
+    ...[...'tfha'].flatMap(lettersFor),
+    { type: 'word', value: 'hat' }, { type: 'word', value: 'fat' },
+    ...lettersFor('c'), { type: 'word', value: 'cat' },
+    ...starterWords.map(value => ({ type: 'listen', value }))
+  ]);
+}
+
+function recognize(item, answer) {
+  const session = state.session;
+  const key = item.type + ':' + item.value;
+  const correct = answer === item.value;
+  if (!correct && !session.mistakes.includes(key)) session.mistakes.push(key);
+  session.feedback = { correct, answer };
+  save();
+}
+
+function completeStep(retry = false) {
+  const session = state.session;
+  const item = session.items.shift();
+  if (retry) {
+    if (item.type === 'word' || item.type === 'listen') {
+      session.items.push(item);
+    } else {
+      const next = session.items[0];
+      const afterPair = next?.value === item.value ? 1 : 0;
+      delete item.choices;
+      session.items.splice(afterPair, 0, item);
+    }
+  } else {
+    session.done++;
+    if (item.type === 'word') {
+      state.practiced = [...state.practiced.filter(word => word !== item.value), item.value];
+    }
+    if (['lower', 'upper'].includes(item.type)) {
+      session.attempts.push(item.type + ':' + item.value);
+      const bothCases = ['lower', 'upper'].every(type => session.attempts.includes(type + ':' + item.value));
+      if (bothCases && !state.known.includes(item.value)) state.known.push(item.value);
+    }
+  }
+  if (session.items.length === 0) {
+    if (session.mode === 'guide') state.guided = true;
+    finished = session;
+    state.session = null;
+  }
+  session.feedback = null;
+  session.wordStage = 'try';
+  save();
+  render();
+}
+
+function eligibleWords() {
+  return Object.keys(words).filter(word => [...word].every(letter => state.known.includes(letter)));
+}
+
+function startWords() {
+  const available = eligibleWords();
+  const next = [...available.filter(word => !state.practiced.includes(word)), ...state.practiced.filter(word => available.includes(word))];
+  if (next.length) start('words', next.slice(0, 6).map(value => ({ type: 'word', value })));
+}
+
+function stopAudio() {
+  audioRequest++;
+  if (audio) audio.pause();
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+}
+
+function audioError(message, request) {
+  const status = document.getElementById('audio-status');
+  if (status && request === audioRequest) status.textContent = message;
+}
+
+function playAudio(value, kind) {
+  stopAudio();
+  const request = audioRequest;
+  const status = document.getElementById('audio-status');
+  if (status) status.textContent = '';
+  const unlockListening = () => {
+    if (request === audioRequest) {
+      app.querySelectorAll('[data-answer]').forEach(button => { button.disabled = false; });
+    }
+  };
+  if (kind === 'sound' || (kind !== 'name' && starterWords.includes(value))) {
+    audio = new Audio('sounds/' + value + '.mp3');
+    if (kind === 'listen') audio.addEventListener('ended', unlockListening, { once: true });
+    audio.play().catch(() => audioError(kind === 'listen'
+      ? 'Запись недоступна. Можно пропустить это задание.'
+      : 'Запись недоступна. Попробуй произнести вслух вместе со взрослым.', request));
+    return;
+  }
+  const message = 'Озвучка недоступна. Попробуй произнести вслух вместе со взрослым.';
+  if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
+    audioError(message, request);
+    return;
+  }
+  const utterance = new SpeechSynthesisUtterance(value);
+  const voices = speechSynthesis.getVoices();
+  const englishVoice = voices.find(voice => /^en-GB$/i.test(voice.lang)) || voices.find(voice => /^en[-_]/i.test(voice.lang));
+  utterance.lang = englishVoice?.lang || 'en-GB';
+  if (englishVoice) utterance.voice = englishVoice;
+  utterance.rate = .8;
+  utterance.onerror = () => audioError(message, request);
+  speechSynthesis.speak(utterance);
+}
+
+function action(label, name, primary = false) {
+  return `<button type="button" data-action="${name}"${primary ? ' class="primary"' : ''}>${label}</button>`;
+}
+
+function audioButton(label, value, kind = 'word') {
+  return `<button type="button" data-audio="${value}" data-kind="${kind}">${label}</button>`;
+}
+
+function renderTeach(letter) {
+  const [ipa, example, note] = letterSounds[alphabet.indexOf(letter)];
+  const hint = hints[letter] || note || `Послушай слово <span lang="en">${example}</span>. В нём буква <span lang="en">${letter}</span> даёт звук /${ipa}/.`;
+  const exampleAudio = audioButton(`Послушать <span lang="en">${example}</span>`, example);
+  const soundAudio = soundLetters.includes(letter) ? audioButton('Послушать звук', letter, 'sound') : exampleAudio;
+  const extraExample = soundLetters.includes(letter) ? `<div class="actions">${exampleAudio}</div>` : '';
+  return `
+    <h1 tabindex="-1">Познакомься с буквой</h1>
+    <p class="glyph" lang="en">${letter.toUpperCase()} ${letter}</p>
+    <p>Большая и маленькая буква</p>
+    <div class="actions">${audioButton('Послушать название', letter.toUpperCase(), 'name')}${soundAudio}</div>
+    <p class="notice">${hint}</p>
+    ${extraExample}
+    <p class="audio-status" id="audio-status" role="status"></p>
+    <div class="actions">${action('Попробовать', 'next', true)}</div>`;
+}
+
+function caseChoices(letter) {
+  const nearby = { a: 'oe', c: 'go', f: 'tp', h: 'nb', t: 'fl', b: 'dp', d: 'bp', i: 'lj', m: 'nw', n: 'hm', p: 'qb', q: 'pg', u: 'vn', v: 'uw' };
+  const index = alphabet.indexOf(letter);
+  const others = nearby[letter] || alphabet[(index + 5) % 26] + alphabet[(index + 17) % 26];
+  const choices = [...others];
+  choices.splice(Math.floor(Math.random() * 3), 0, letter);
+  return choices;
+}
+
+function renderQuiz(item) {
+  const { type, value } = item;
+  const { feedback } = state.session;
+  const show = type === 'lower' ? value.toUpperCase() : value;
+  const format = letter => type === 'lower' ? letter : letter.toUpperCase();
+  if (!item.choices) item.choices = caseChoices(value);
+  return `
+    <h1 tabindex="-1">Найди ${type === 'lower' ? 'маленькую' : 'большую'} букву</h1>
+    <p class="glyph" lang="en">${show}</p>
+    <div class="choices">${item.choices.map(letter => {
+      const css = !feedback ? '' : letter === value ? ' class="match"' : letter === feedback.answer ? ' class="miss"' : '';
+      return `<button type="button" lang="en" data-answer="${letter}"${css}${feedback ? ' disabled' : ''}>${format(letter)}</button>`;
+    }).join('')}</div>
+    ${feedback ? `
+      <p class="notice ${feedback.correct ? 'good' : 'help'}" id="answer-feedback" tabindex="-1">${feedback.correct
+        ? `Верно! <b lang="en">${show}</b> и <b lang="en">${format(value)}</b> — одна буква.`
+        : `Пара для <b lang="en">${show}</b> — <b lang="en">${format(value)}</b>. Попробуем ещё раз.`}</p>
+      <div class="actions">${action('Дальше', feedback.correct ? 'next' : 'retry', true)}</div>` : ''}`;
+}
+
+function renderWord(word) {
+  const { wordStage } = state.session;
+  const [translation, emoji] = words[word];
+  const hasRecordings = [...word].every(letter => soundLetters.includes(letter));
+  return `
+    <h1 tabindex="-1">${wordStage === 'try' ? 'Прочитай слово вслух' : wordStage === 'help' ? 'Соедини звуки' : 'Послушай и сравни'}</h1>
+    <p class="glyph" lang="en">${word}</p>
+    ${wordStage === 'try'
+      ? `<p>Произнеси звуки слева направо и слей их в слово.</p>
+         <div class="actions">${action('Проверить себя', 'reveal', true)}${action('Помоги прочитать', 'blend')}</div>`
+      : `${wordStage === 'help'
+         ? `<p>Произнеси звуки подряд, без пауз. Повтори чуть быстрее.</p>
+            ${hasRecordings ? '<p>Нажимай на буквы слева направо.</p>' : ''}
+            <div class="blend" lang="en">${[...word].map(letter => hasRecordings
+              ? audioButton(letter, letter, 'sound')
+              : `<span>${letter}</span>`).join('')}</div>
+            <p class="status">${[...word].map(letter => '/' + letterSounds[alphabet.indexOf(letter)][0] + '/').join(' + ')}</p>`
+         : ''}
+         <p class="meaning">${emoji ? `<span aria-hidden="true">${emoji}</span> ` : ''}${translation}</p>
+         <div class="actions">${audioButton('Послушать слово', word)}${wordStage === 'help' ? '' : action('Как соединить звуки', 'blend')}</div>
+         <p class="audio-status" id="audio-status" role="status"></p>
+         <div class="actions">${action('Следующее задание', 'next', true)}${action('Повторить в конце', 'retry')}</div>`}`;
+}
+
+function renderListening(item) {
+  const { feedback } = state.session;
+  if (!item.choices) {
+    item.choices = starterWords.filter(word => word !== item.value);
+    item.choices.splice(Math.floor(Math.random() * 3), 0, item.value);
+  }
+  return `
+    <h1 tabindex="-1">Послушай и найди слово</h1>
+    <p>Нажми «Послушать», а потом выбери услышанное слово.</p>
+    ${feedback ? '' : `<div class="actions">${audioButton('Послушать', item.value, 'listen')}</div>`}
+    <p class="audio-status" id="audio-status" role="status"></p>
+    <div class="choices">${item.choices.map(word => {
+      const css = !feedback ? '' : word === item.value ? ' class="match"' : word === feedback.answer ? ' class="miss"' : '';
+      return `<button type="button" lang="en" data-answer="${word}"${css} disabled>${word}</button>`;
+    }).join('')}</div>
+    ${feedback ? `
+      <p class="notice ${feedback.correct ? 'good' : 'help'}" id="answer-feedback" tabindex="-1">${feedback.correct
+        ? 'Получилось!' : `Звучало слово <b lang="en">${item.value}</b>. Послушаем ещё раз в конце.`}</p>
+      <div class="actions">${action('Дальше', feedback.correct ? 'next' : 'retry', true)}</div>`
+      : `<div class="actions">${action('Пропустить, если нет звука', 'skip-listen')}</div>`}`;
+}
+
+function renderSetup() {
+  const count = state.known.length;
+  const available = eligibleWords().length;
+  app.innerHTML = `
+    ${finished ? `<section class="panel setup">
+      <h1 tabindex="-1">${finished.mode === 'guide' ? 'Первый урок пройден!' : finished.mode === 'words' ? 'Чтение закончено' : 'Буквы потренированы'}</h1>
+      <p>${finished.mode === 'guide' ? 'Теперь ты знаешь, как прочитать <span lang="en">hat, fat, cat</span>. Можно выбрать новые буквы.'
+        : finished.mode === 'words' ? 'Можно подобрать ещё слова или выучить новые буквы.'
+        : finished.mistakes.length ? 'Сложные пары тоже получились после повторения.' : 'Все пары больших и маленьких букв найдены.'}</p>
+      ${finished.skippedListening ? '<p class="status">Некоторые задания на слух были пропущены.</p>' : ''}
+    </section>` : ''}
+    <section class="panel setup">
+      ${finished ? '<h2>Тренировка букв</h2>' : '<h1 tabindex="-1">Тренировка букв</h1>'}
+      <p>Пройдено букв: ${count} из 26</p>
+      <div class="setting"><label for="letter-count">Сколько букв взять?</label>
+        <select id="letter-count">${Array.from({ length: 26 }, (_, i) => i + 1)
+          .map(n => `<option${n === state.count ? ' selected' : ''}>${n}</option>`).join('')}</select>
+      </div>
+      <details${state.picked.length ? ' open' : ''}>
+        <summary>Выбрать конкретные буквы</summary>
+        <fieldset><legend class="status" id="pick-status" aria-live="polite"></legend>
+          <div class="letters">${[...alphabet].map(letter => `<label>
+            <input type="checkbox" value="${letter}"${state.picked.includes(letter) ? ' checked' : ''}>
+            <span lang="en">${letter.toUpperCase()} ${letter}</span>
+          </label>`).join('')}</div>
+        </fieldset>
+      </details>
+      <div class="actions">${action('Начать тренировку', 'letters', true)}${action('Повторить первый урок', 'guide')}</div>
+    </section>
+    <section class="panel setup">
+      <h2>Слова из Spotlight 2</h2>
+      <p>${available ? `Доступно для чтения: ${available}. В этих словах ты уже знаешь буквы.`
+        : 'Пока нет слов из пройденных букв. Потренируй ещё несколько букв, и здесь появятся слова.'}</p>
+      ${available ? `<div class="actions">${action('Читать слова', 'words', true)}</div>` : ''}
+    </section>
+    ${storageAvailable ? '' : '<p class="notice help">Браузер не сохраняет прогресс после закрытия страницы.</p>'}`;
+  updatePicked();
+}
+
+function updatePicked() {
+  const picked = state.picked.length;
+  document.getElementById('pick-status').textContent = picked
+    ? `Выбрано ${picked} из ${state.count}. ${picked === state.count ? '' : 'Отметь нужное количество или измени число букв.'}`
+    : 'Можно оставить буквы без отметок, и сайт подберёт их сам.';
+  app.querySelector('[data-action="letters"]').disabled = picked > 0 && picked !== state.count;
+}
+
+function render(focus = true) {
+  stopAudio();
+  const session = state.session;
+  if (!session) {
+    renderSetup();
+  } else {
+    const item = session.items[0];
+    const label = session.mode === 'guide' ? 'Первый урок' : session.mode === 'words' ? 'Читаем слова' : 'Тренируем буквы';
+    app.innerHTML = `
+      <div class="progress">
+        <span class="status" id="progress-label">${label} · ${session.done + 1} из ${session.total}</span>
+        <progress aria-labelledby="progress-label" value="${session.done}" max="${session.total}"></progress>
+      </div>
+      <section class="panel stage">${item.type === 'teach' ? renderTeach(item.value)
+        : item.type === 'word' ? renderWord(item.value)
+        : item.type === 'listen' ? renderListening(item) : renderQuiz(item)}</section>
+      ${storageAvailable ? '' : '<p class="notice help">Браузер не сохраняет прогресс после закрытия страницы.</p>'}`;
+  }
+  if (focus) (app.querySelector('#answer-feedback') || app.querySelector('h1')).focus();
+}
+
+app.addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  const { action: name, audio: value, kind, answer } = button.dataset;
+  if (value) {
+    playAudio(value, kind);
+  } else if (answer && state.session && !state.session.feedback) {
+    recognize(state.session.items[0], answer);
+    render();
+  } else if (name === 'next' || name === 'retry') {
+    completeStep(name === 'retry');
+  } else if (name === 'skip-listen') {
+    state.session.skippedListening++;
+    completeStep();
+  } else if (name === 'reveal' || name === 'blend') {
+    state.session.wordStage = name === 'blend' ? 'help' : 'check';
+    save();
+    render();
+  } else if (name === 'guide') {
+    startGuide();
+  } else if (name === 'letters') {
+    const ordered = [...letterOrder];
+    const automatic = [...ordered.filter(letter => !state.known.includes(letter)), ...ordered.filter(letter => state.known.includes(letter))];
+    const selected = state.picked.length ? state.picked : automatic.slice(0, state.count);
+    start('letters', selected.flatMap(lettersFor));
+  } else if (name === 'words') {
+    startWords();
+  }
+});
+
+app.addEventListener('change', event => {
+  const input = event.target;
+  if (input.id === 'letter-count') {
+    state.count = Number(input.value);
+  } else if (input.type === 'checkbox') {
+    state.picked = [...app.querySelectorAll('input:checked')].map(box => box.value);
+  }
+  save();
+  updatePicked();
+});
+
+if (!state.guided && !state.session) startGuide();
+else render(false);
+</script>
+</body>
+</html>
